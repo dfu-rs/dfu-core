@@ -81,6 +81,7 @@ fn test_simple_download(mock: MockIO) {
 
     assert_eq!(mock_data.was_reset(), dfu.is_none());
     assert!(mock_data.completed());
+    assert!(mock_data.manifested());
     assert_eq!(firmware, mock_data.downloaded().as_slice());
 }
 
@@ -172,7 +173,8 @@ fn will_detach_and_manifestation_toleration_dfuse() {
 fn override_address_dfuse() {
     setup();
     let mock = mock::MockIOBuilder::default()
-        .address(0x08004000)
+        .layout_address(0x0800_0000)
+        .address(0x0800_0042)
         .dfuse(true)
         .build();
     test_simple_download(mock);
