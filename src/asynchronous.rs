@@ -274,9 +274,9 @@ where
     }
 
     /// Send a Detach request to the device
-    pub async fn detach(&self) -> Result<(), IO::Error> {
+    pub async fn detach(self) -> Result<Self, IO::Error> {
         self.dfu.detach().execute_async(&self.io).await?;
-        Ok(())
+        Ok(self)
     }
 
     /// Reset the USB device
