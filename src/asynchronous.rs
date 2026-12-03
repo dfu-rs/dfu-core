@@ -6,7 +6,7 @@ use std::convert::TryFrom;
 use std::prelude::v1::*;
 
 /// Trait to implement lower level communication with a USB device.
-pub trait DfuAsyncIo {
+pub trait DfuAsyncIo: Sync {
     /// Return type after calling [`Self::read_control`].
     type Read;
     /// Return type after calling [`Self::write_control`].
@@ -60,6 +60,7 @@ impl UsbReadControl<'_> {
 impl<D> UsbWriteControl<D>
 where
     D: AsRef<[u8]>,
+    Self: Sync,
 {
     /// Execute usb write using io
     pub async fn execute_async<IO: DfuAsyncIo>(&self, io: &IO) -> Result<IO::Write, IO::Error> {

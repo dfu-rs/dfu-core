@@ -3,6 +3,7 @@
 #![warn(missing_docs)]
 #![allow(clippy::type_complexity)]
 #![cfg_attr(docsrs, feature(doc_cfg))]
+#![warn(clippy::future_not_send)]
 
 #[cfg(any(feature = "std", test))]
 #[macro_use]
