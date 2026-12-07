@@ -5,8 +5,7 @@
 [![Keep a Changelog](https://img.shields.io/badge/changelog-Keep%20a%20Changelog-%23E05735)](CHANGELOG.md)
 [![Dependency Status](https://deps.rs/repo/github/dfu-rs/dfu-core/status.svg)](https://deps.rs/repo/github/dfu-rs/dfu-core)
 
-dfu-core
-========
+# dfu-core
 
 A sans-IO, `no_std`-compatible core library implementing the DFU protocol state machine.
 
@@ -21,17 +20,15 @@ USB backend wired up, see:
 - [`dfu-nusb`](https://crates.io/crates/dfu-nusb) — recommended, built on [`nusb`](https://crates.io/crates/nusb)
 - [`dfu-libusb`](https://crates.io/crates/dfu-libusb) — built on [`libusb`](https://crates.io/crates/libusb)
 
-Feature Flags
--------------
+## Feature Flags
 
-| Feature | Description |
-|---------|-------------|
-| *(none)* | `no_std` core: state machine, `DfuIo`, `DfuSansIo`, `FunctionalDescriptor`, `MemoryPage`, `mem` |
-| `std` | Adds `MemoryLayout`, `std::error::Error` impls, `DfuProtocol::new()`, and `DfuSync` |
-| `async` | Adds `DfuAsyncIo` and `DfuAsync` (implies `std`) |
+| Feature  | Description                                                                                     |
+| -------- | ----------------------------------------------------------------------------------------------- |
+| _(none)_ | `no_std` core: state machine, `DfuIo`, `DfuSansIo`, `FunctionalDescriptor`, `MemoryPage`, `mem` |
+| `std`    | Adds `MemoryLayout`, `std::error::Error` impls, `DfuProtocol::new()`, and `DfuSync`             |
+| `async`  | Adds `DfuAsyncIo` and `DfuAsync` (implies `std`)                                                |
 
-API Overview
-------------
+## API Overview
 
 **Implement one of these traits** to provide the USB transport:
 
@@ -42,7 +39,8 @@ API Overview
 **Choose your level of abstraction** for the protocol logic:
 
 - `struct DfuSync` — high-level synchronous wrapper; call `download()`,
-  `download_all()`, or `download_from_slice()` and it handles the rest
+  `download_with_progress()`, `download_all()`, or `download_from_slice()` and
+  it handles the rest
   (requires feature `std`)
 - `struct DfuAsync` — high-level async wrapper, mirrors `DfuSync`
   (requires feature `async`)
@@ -61,8 +59,7 @@ API Overview
 - `struct MemoryLayout` — owned, heap-allocated memory layout that can parse
   the STM32 memory layout interface string (requires feature `std`)
 
-Features
---------
+## Features
 
 - [x] `no_std` compatible
 - [x] sync and async compatible
@@ -71,15 +68,13 @@ Features
 - [x] minimal dependencies
 - [x] uses a state machine to ensure implementations are correct
 
-DFU Specifications
-------------------
+## DFU Specifications
 
 This crate is based on the following specifications:
 
 - [DFU 1.1 (Aug 5 2004)](https://www.usb.org/sites/default/files/DFU_1.1.pdf)
 - [STM32 DfuSe extensions](https://www.st.com/content/ccc/resource/technical/document/user_manual/cc/6d/c3/43/ea/29/4b/eb/CD00135281.pdf/files/CD00135281.pdf/jcr:content/translations/en.CD00135281.pdf)
 
-License
--------
+## License
 
 MIT OR Apache-2.0

@@ -60,9 +60,10 @@ impl UsbReadControl<'_> {
 impl<D> UsbWriteControl<D>
 where
     D: AsRef<[u8]>,
-    Self: Sync,
 {
     /// Execute usb write using io
+    // The future is `Send` whenever `D` is `Sync`; the lint cannot see that for a generic `D`.
+    #[allow(clippy::future_not_send)]
     pub async fn execute_async<IO: DfuAsyncIo>(&self, io: &IO) -> Result<IO::Write, IO::Error> {
         io.write_control(
             self.request_type,
