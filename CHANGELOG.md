@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- **Breaking:** the progress callback is now passed to `download_with_progress` instead of being
+  stored with `with_progress`, which is removed from `DfuAsync` and `DfuSync`. This keeps
+  `DfuAsync` futures such as `detach()` `Send` (#39)
+- **Breaking:** `DfuAsyncIo` now requires `Sync`
+
 ## [0.11.1] - 2026-06-01
 
 ### Added

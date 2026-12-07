@@ -85,6 +85,23 @@ fn test_simple_download(mock: MockIO) {
 }
 
 #[test]
+fn reports_progress() {
+    setup();
+
+    let mock = mock::MockIOBuilder::default().build();
+    let firmware = make_firmware(mock.size());
+    let cursor = TestCursor::new(&firmware);
+    let mut progress = Vec::new();
+
+    let dfu = dfu_core::synchronous::DfuSync::new(mock);
+    dfu.download_with_progress(cursor, firmware.len() as u32, |n| progress.push(n))
+        .unwrap();
+
+    assert_eq!(progress.iter().sum::<usize>(), firmware.len());
+    assert_eq!(progress.last(), Some(&0));
+}
+
+#[test]
 fn no_will_detach_and_no_manifestation_toleration() {
     setup();
     let mock = mock::MockIOBuilder::default()

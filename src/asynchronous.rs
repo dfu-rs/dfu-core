@@ -6,7 +6,7 @@ use std::convert::TryFrom;
 use std::prelude::v1::*;
 
 /// Trait to implement lower level communication with a USB device.
-pub trait DfuAsyncIo {
+pub trait DfuAsyncIo: Sync {
     /// Return type after calling [`Self::read_control`].
     type Read;
     /// Return type after calling [`Self::write_control`].
@@ -60,6 +60,7 @@ impl UsbReadControl<'_> {
 impl<D> UsbWriteControl<D>
 where
     D: AsRef<[u8]>,
+    Self: Sync,
 {
     /// Execute usb write using io
     pub async fn execute_async<IO: DfuAsyncIo>(&self, io: &IO) -> Result<IO::Write, IO::Error> {
@@ -121,7 +122,6 @@ where
     io: IO,
     dfu: DfuSansIo,
     buffer: Vec<u8>,
-    progress: Option<Box<dyn FnMut(usize) + Send>>,
 }
 
 impl<IO, E> DfuAsync<IO, E>
@@ -138,7 +138,6 @@ where
             io,
             dfu: DfuSansIo::new(descriptor),
             buffer: vec![0x00; transfer_size],
-            progress: None,
         }
     }
 
@@ -147,12 +146,6 @@ where
     /// This address is only used if the device uses the DfuSe protocol.
     pub fn override_address(&mut self, address: u32) -> &mut Self {
         self.dfu.set_address(address);
-        self
-    }
-
-    /// Use this closure to show progress.
-    pub fn with_progress(&mut self, progress: impl FnMut(usize) + Send + 'static) -> &mut Self {
-        self.progress = Some(Box::new(progress));
         self
     }
 
@@ -186,9 +179,24 @@ where
     /// Returns `Some(Self)` if the device stayed on the bus (manifestation tolerant, no USB reset
     /// occurred) or `None` if a USB reset was performed.
     pub async fn download<R: AsyncReadExt + Unpin>(
+        self,
+        reader: R,
+        length: u32,
+    ) -> Result<Option<Self>, IO::Error> {
+        self.download_with_progress(reader, length, |_| {}).await
+    }
+
+    /// Download a firmware into the device from a reader, reporting progress.
+    ///
+    /// `progress` is called after each chunk with the number of bytes the device accepted.
+    ///
+    /// Returns `Some(Self)` if the device stayed on the bus (manifestation tolerant, no USB reset
+    /// occurred) or `None` if a USB reset was performed.
+    pub async fn download_with_progress<R: AsyncReadExt + Unpin>(
         mut self,
         reader: R,
         length: u32,
+        mut progress: impl FnMut(usize),
     ) -> Result<Option<Self>, IO::Error> {
         let transfer_size = self.io.functional_descriptor().transfer_size as usize;
         let mut reader = Buffer::new(transfer_size, reader);
@@ -245,9 +253,7 @@ where
                     let (cmd, control) = cmd.download(chunk)?;
                     let n = control.execute_async(&self.io).await?;
                     reader.consume(n);
-                    if let Some(progress) = self.progress.as_mut() {
-                        progress(n);
-                    }
+                    progress(n);
                     wait_status!(cmd)
                 }
                 download::Step::UsbReset => {
