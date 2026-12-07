@@ -62,7 +62,14 @@ where
     D: AsRef<[u8]>,
 {
     /// Execute usb write using io
-    // The future is `Send` whenever `D` is `Sync`; the lint cannot see that for a generic `D`.
+    // clippy::future_not_send documents that a future which is only conditionally `Send` through
+    // a generic parameter is not flagged, but it only recognizes `T: Send`; borrowing `&D` needs
+    // `D: Sync`, which it misses. Here `D` is only ever `[u8; N]` or `&[u8]` (`UsbWriteControl` has
+    // private fields and no public constructor), both `Sync`, so the future is `Send` and a
+    // `D: Sync` bound would exclude nothing. Auto traits propagate by themselves (Rust API
+    // Guidelines C-SEND-SYNC) and `assert_send` in tests/download_async.rs guards it. If callers
+    // can ever supply their own buffer type, keep `D` unbounded: single-threaded and wasm callers
+    // must be able to use a `!Sync` buffer, so `assert_send` must not cover such a type.
     #[allow(clippy::future_not_send)]
     pub async fn execute_async<IO: DfuAsyncIo>(&self, io: &IO) -> Result<IO::Write, IO::Error> {
         io.write_control(
