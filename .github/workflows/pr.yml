@@ -31,6 +31,32 @@ jobs:
       - name: clippy
         run: cargo clippy --all --tests --all-features -- -D warnings
 
+  msrv:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      # Cargo before 1.84 ignores rust-version when resolving, so the MSRV
+      # toolchain would pick dependency releases that need a newer Rust. Resolve
+      # with stable's MSRV-aware resolver first; it writes a v3 lockfile, which
+      # cargo 1.75 can read.
+      - uses: dtolnay/rust-toolchain@stable
+
+      - name: cargo generate-lockfile (MSRV-aware)
+        run: cargo generate-lockfile
+        env:
+          CARGO_RESOLVER_INCOMPATIBLE_RUST_VERSIONS: fallback
+
+      - uses: dtolnay/rust-toolchain@1.75
+
+      - uses: Swatinem/rust-cache@v2
+
+      - name: cargo check --no-default-features
+        run: cargo +1.75 check --workspace --no-default-features
+
+      - name: cargo check --all-features
+        run: cargo +1.75 check --workspace --all-features
+
   test-windows:
     runs-on: windows-latest
     steps:

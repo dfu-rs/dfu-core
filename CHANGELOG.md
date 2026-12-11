@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- MSRV is now 1.75 (it was already required by the `async` feature)
+
 ## [0.11.1] - 2026-06-01
 
 ### Added
