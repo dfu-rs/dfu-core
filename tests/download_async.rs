@@ -52,13 +52,14 @@ fn assert_send<T: Send>(_: T) {}
 
 // Compile-only: fails to build if these futures stop being Send for a Send IO (#39).
 #[allow(dead_code)]
-fn futures_are_send<IO, E>(dfu: dfu_core::asynchronous::DfuAsync<IO, E>, data: &[u8])
+fn futures_are_send<IO, E>(dfu: impl Fn() -> dfu_core::asynchronous::DfuAsync<IO, E>, data: &[u8])
 where
     IO: DfuAsyncIo<Read = usize, Write = usize, Reset = (), Error = E> + Send,
     E: From<std::io::Error> + From<dfu_core::Error> + Send,
 {
-    assert_send(dfu.detach());
-    assert_send(dfu.download_with_progress(Cursor::new(data), 0, |_| {}));
+    assert_send(dfu().detach());
+    assert_send(dfu().download(Cursor::new(data), 0));
+    assert_send(dfu().download_with_progress(Cursor::new(data), 0, |_| {}));
 }
 
 fn setup() {
