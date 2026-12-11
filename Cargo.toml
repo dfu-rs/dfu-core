@@ -11,7 +11,7 @@ documentation = "https://docs.rs/dfu-core"
 readme = "README.md"
 keywords = ["dfu", "sans-io", "nostd"]
 autotests = false
-rust-version = "1.71"
+rust-version = "1.75"
 
 [dependencies]
 bytes = "1.11.1"
