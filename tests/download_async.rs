@@ -60,6 +60,8 @@ where
     assert_send(dfu().detach());
     assert_send(dfu().download(Cursor::new(data), 0));
     assert_send(dfu().download_with_progress(Cursor::new(data), 0, |_| {}));
+    assert_send(dfu().download_from_slice(data));
+    assert_send(dfu().download_all(Cursor::new(data)));
 }
 
 fn setup() {
