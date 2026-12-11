@@ -42,7 +42,8 @@ API Overview
 **Choose your level of abstraction** for the protocol logic:
 
 - `struct DfuSync` — high-level synchronous wrapper; call `download()`,
-  `download_all()`, or `download_from_slice()` and it handles the rest
+  `download_with_progress()`, `download_all()`, or `download_from_slice()` and
+  it handles the rest
   (requires feature `std`)
 - `struct DfuAsync` — high-level async wrapper, mirrors `DfuSync`
   (requires feature `async`)

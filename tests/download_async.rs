@@ -1,5 +1,5 @@
 use dfu_core::asynchronous::DfuAsyncIo;
-use futures::AsyncRead;
+use futures::{io::Cursor, AsyncRead};
 use futures_test::test;
 use mock::MockIO;
 
@@ -46,6 +46,22 @@ impl AsyncRead for TestCursor<'_> {
 
         std::task::Poll::Ready(Ok(tocopy))
     }
+}
+
+fn assert_send<T: Send>(_: T) {}
+
+// Compile-only: fails to build if these futures stop being Send for a Send IO (#39).
+#[allow(dead_code)]
+fn futures_are_send<IO, E>(dfu: impl Fn() -> dfu_core::asynchronous::DfuAsync<IO, E>, data: &[u8])
+where
+    IO: DfuAsyncIo<Read = usize, Write = usize, Reset = (), Error = E> + Send,
+    E: From<std::io::Error> + From<dfu_core::Error> + Send,
+{
+    assert_send(dfu().detach());
+    assert_send(dfu().download(Cursor::new(data), 0));
+    assert_send(dfu().download_with_progress(Cursor::new(data), 0, |_| {}));
+    assert_send(dfu().download_from_slice(data));
+    assert_send(dfu().download_all(Cursor::new(data)));
 }
 
 fn setup() {
@@ -96,17 +112,13 @@ async fn reports_progress() {
     let mock = mock::MockIOBuilder::default().build();
     let firmware = make_firmware(mock.size());
     let cursor = TestCursor::new(&firmware);
-    let progress = std::sync::Arc::new(std::sync::Mutex::new(Vec::new()));
+    let mut progress = Vec::new();
 
-    let mut dfu = dfu_core::asynchronous::DfuAsync::new(mock);
-    let progress_clone = progress.clone();
-    dfu.with_progress(move |n| {
-        progress_clone.lock().unwrap().push(n);
-    });
+    let dfu = dfu_core::asynchronous::DfuAsync::new(mock);
+    dfu.download_with_progress(cursor, firmware.len() as u32, |n| progress.push(n))
+        .await
+        .unwrap();
 
-    dfu.download(cursor, firmware.len() as u32).await.unwrap();
-
-    let progress = progress.lock().unwrap();
     assert_eq!(progress.iter().sum::<usize>(), firmware.len());
     assert_eq!(progress.last(), Some(&0));
 }

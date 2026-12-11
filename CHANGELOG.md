@@ -7,6 +7,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- `download_with_progress` on `DfuAsync` and `DfuSync`: the progress callback is passed to the
+  download call and may borrow local state (#40)
+
+### Changed
+
+- **Breaking:** `DfuAsyncIo` now requires `Sync` (#40)
+
+### Removed
+
+- **Breaking:** `with_progress` on `DfuAsync` and `DfuSync`; use `download_with_progress`
+  instead. Storing the callback made `DfuAsync` `!Sync`, so futures borrowing it such as
+  `detach()` were not `Send` (#40)
+
 ## [0.11.1] - 2026-06-01
 
 ### Added
