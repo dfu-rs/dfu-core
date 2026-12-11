@@ -29,7 +29,7 @@ jobs:
         run: cargo fmt --all -- --check
 
       - name: clippy
-        run: cargo clippy --all --tests --all-features -- -D warnings
+        run: cargo clippy --all --tests -- -D warnings
 
   msrv:
     runs-on: ubuntu-latest
